@@ -248,19 +248,79 @@ button{white-space:normal;line-height:1.25}
       </div>
       <section id="smart-tool-panel-calculator" class="smart-tool-panel bg-slate-800 border border-slate-700 rounded-2xl p-4 space-y-4">
         <div><h3 class="text-lg font-black text-amber-300"><i class="fa-solid fa-calculator mr-2"></i>वैज्ञानिक कैलकुलेटर</h3><p class="text-xs text-slate-400 mt-1">सामान्य अंकगणित, प्रतिशत, घात, वर्गमूल, त्रिकोणमिति और लॉगरिदम। Trigonometry डिफ़ॉल्ट रूप से Degree में।</p></div>
-        <input id="sci-expression" aria-label="गणना" inputmode="decimal" class="w-full rounded-xl bg-slate-950 border border-slate-600 p-4 text-right text-2xl font-bold text-white" placeholder="0" onkeydown="if(event.key==='Enter'){event.preventDefault();runScientificCalc()}" />
-        <div class="rounded-xl bg-slate-950 border border-emerald-800 p-3"><p class="text-xs text-slate-400">परिणाम</p><output id="sci-result" class="block text-3xl font-black text-emerald-300 break-all">0</output><p id="sci-error" class="text-xs text-rose-400 mt-1" aria-live="polite"></p></div>
-        <div class="grid grid-cols-4 sm:grid-cols-5 gap-2">
-          <button class="sci-key" onclick="sciClear()">AC</button><button class="sci-key" onclick="sciAppend('(')">(</button><button class="sci-key" onclick="sciAppend(')')">)</button><button class="sci-key" onclick="sciAppend('%')">%</button><button class="sci-key" onclick="sciBackspace()">⌫</button>
-          <button class="sci-key" onclick="sciAppend('sin(')">sin</button><button class="sci-key" onclick="sciAppend('cos(')">cos</button><button class="sci-key" onclick="sciAppend('tan(')">tan</button><button class="sci-key" onclick="sciAppend('sqrt(')">√</button><button class="sci-key" onclick="sciAppend('^')">xʸ</button>
-          <button class="sci-key" onclick="sciAppend('log(')">log</button><button class="sci-key" onclick="sciAppend('ln(')">ln</button><button class="sci-key" onclick="sciAppend('π')">π</button><button class="sci-key" onclick="sciAppend('e')">e</button><button class="sci-key" onclick="sciAppend('!')">n!</button>
-          <button class="sci-key" onclick="sciAppend('7')">7</button><button class="sci-key" onclick="sciAppend('8')">8</button><button class="sci-key" onclick="sciAppend('9')">9</button><button class="sci-key" onclick="sciAppend('/')">÷</button><button class="sci-key" onclick="sciAppend('Ans')">Ans</button>
-          <button class="sci-key" onclick="sciAppend('4')">4</button><button class="sci-key" onclick="sciAppend('5')">5</button><button class="sci-key" onclick="sciAppend('6')">6</button><button class="sci-key" onclick="sciAppend('*')">×</button><button class="sci-key" onclick="sciAppend('-')">−</button>
-          <button class="sci-key" onclick="sciAppend('1')">1</button><button class="sci-key" onclick="sciAppend('2')">2</button><button class="sci-key" onclick="sciAppend('3')">3</button><button class="sci-key" onclick="sciAppend('+')">+</button><button class="sci-key bg-emerald-600" onclick="runScientificCalc()">=</button>
-          <button class="sci-key col-span-2" onclick="sciAppend('0')">0</button><button class="sci-key" onclick="sciAppend('.')">.</button><button class="sci-key" onclick="sciAppend('^2')">x²</button><button class="sci-key" onclick="sciAppend('^3')">x³</button>
+        <div class="sci-display-wrap">
+          <label for="sci-expression" class="sr-only">गणना लिखें</label>
+          <input id="sci-expression" aria-label="गणना" inputmode="decimal" autocomplete="off"
+            class="sci-display" placeholder="0"
+            onkeydown="if(event.key==='Enter'){event.preventDefault();runScientificCalc()}"
+            oninput="document.getElementById('sci-error').textContent=''" />
+          <div class="sci-result-box">
+            <p class="text-xs text-slate-400">परिणाम</p>
+            <output id="sci-result" class="block text-3xl sm:text-4xl font-black text-emerald-300 break-all">0</output>
+            <p id="sci-error" class="text-xs text-rose-400 mt-1" aria-live="polite"></p>
+          </div>
         </div>
-        <div class="flex flex-wrap gap-3 items-center text-xs text-slate-300"><label class="flex gap-2 items-center"><input type="radio" name="sci-angle" value="DEG" checked> Degree</label><label class="flex gap-2 items-center"><input type="radio" name="sci-angle" value="RAD"> Radian</label><span class="text-slate-500">उदाहरण: sin(30)+sqrt(81), 1500*12%, (250+GST)</span></div>
-        <style>.sci-key{background:#334155;color:#f8fafc;border:1px solid #475569;border-radius:12px;padding:13px 5px;font-weight:800;font-size:15px}.sci-key:active{transform:scale(.97);background:#475569}</style>
+        <details class="sci-advanced">
+          <summary>वैज्ञानिक मोड · sin, cos, tan, √, log, ln, π, e, xʸ, n!</summary>
+          <div class="grid grid-cols-4 gap-2 pt-3">
+            <button class="sci-key sci-function" onclick="sciAppend('sin(')">sin</button>
+            <button class="sci-key sci-function" onclick="sciAppend('cos(')">cos</button>
+            <button class="sci-key sci-function" onclick="sciAppend('tan(')">tan</button>
+            <button class="sci-key sci-function" onclick="sciAppend('sqrt(')">√</button>
+            <button class="sci-key sci-function" onclick="sciAppend('log(')">log</button>
+            <button class="sci-key sci-function" onclick="sciAppend('ln(')">ln</button>
+            <button class="sci-key sci-function" onclick="sciAppend('π')">π</button>
+            <button class="sci-key sci-function" onclick="sciAppend('e')">e</button>
+            <button class="sci-key sci-function" onclick="sciAppend('^')">xʸ</button>
+            <button class="sci-key sci-function" onclick="sciAppend('!')">n!</button>
+            <button class="sci-key sci-function" onclick="sciAppend('Ans')">Ans</button>
+            <button class="sci-key sci-function" onclick="sciAppend('abs(')">|x|</button>
+          </div>
+          <div class="flex flex-wrap gap-4 items-center text-sm text-slate-300 pt-3">
+            <label class="flex gap-2 items-center"><input type="radio" name="sci-angle" value="DEG" checked> Degree</label>
+            <label class="flex gap-2 items-center"><input type="radio" name="sci-angle" value="RAD"> Radian</label>
+          </div>
+        </details>
+        <div class="sci-keypad" aria-label="कैलकुलेटर बटन">
+          <button class="sci-key sci-clear" onclick="sciClear()">AC</button>
+          <button class="sci-key sci-operator" onclick="sciAppend('(')">( )</button>
+          <button class="sci-key sci-operator" onclick="sciAppend('%')">%</button>
+          <button class="sci-key sci-operator" onclick="sciAppend('/')">÷</button>
+          <button class="sci-key sci-number" onclick="sciAppend('7')">7</button>
+          <button class="sci-key sci-number" onclick="sciAppend('8')">8</button>
+          <button class="sci-key sci-number" onclick="sciAppend('9')">9</button>
+          <button class="sci-key sci-operator" onclick="sciAppend('*')">×</button>
+          <button class="sci-key sci-number" onclick="sciAppend('4')">4</button>
+          <button class="sci-key sci-number" onclick="sciAppend('5')">5</button>
+          <button class="sci-key sci-number" onclick="sciAppend('6')">6</button>
+          <button class="sci-key sci-operator" onclick="sciAppend('-')">−</button>
+          <button class="sci-key sci-number" onclick="sciAppend('1')">1</button>
+          <button class="sci-key sci-number" onclick="sciAppend('2')">2</button>
+          <button class="sci-key sci-number" onclick="sciAppend('3')">3</button>
+          <button class="sci-key sci-operator" onclick="sciAppend('+')">+</button>
+          <button class="sci-key sci-number" onclick="sciAppend('0')">0</button>
+          <button class="sci-key sci-number" onclick="sciAppend('.')">.</button>
+          <button class="sci-key sci-back" onclick="sciBackspace()" aria-label="एक अक्षर हटाएँ">⌫</button>
+          <button class="sci-key sci-equals" onclick="runScientificCalc()">=</button>
+        </div>
+        <p class="text-xs text-slate-500">कीबोर्ड से भी गणना लिख सकते हैं। = दबाएँ या Enter से परिणाम निकालें। उदाहरण: 1500*12%, sin(30), sqrt(144)।</p>
+        <style>
+          .sci-display{width:100%;height:104px;background:#020617;border:1px solid #475569;border-radius:24px;padding:18px 22px;color:#f8fafc;text-align:right;font-size:clamp(2rem,7vw,3.1rem);font-weight:700;letter-spacing:.02em;outline:none}
+          .sci-display:focus{border-color:#f59e0b;box-shadow:0 0 0 2px #f59e0b33}
+          .sci-result-box{margin-top:14px;min-height:112px;background:#020617;border:1px solid #047857;border-radius:22px;padding:18px 22px}
+          .sci-keypad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+          .sci-key{min-width:0;aspect-ratio:1/0.78;border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:clamp(1.15rem,4.6vw,1.8rem);font-weight:800;touch-action:manipulation;user-select:none;transition:transform .08s,filter .08s}
+          .sci-key:active{transform:scale(.96);filter:brightness(1.16)}
+          .sci-number{background:#e2e8f0;color:#111827;border:1px solid #cbd5e1}
+          .sci-operator{background:#cfe4f5;color:#164e63;border:1px solid #b6d5ec}
+          .sci-clear{background:#c4e5ff;color:#075985;border:1px solid #93c5fd}
+          .sci-back{background:#cfe4f5;color:#164e63;border:1px solid #b6d5ec}
+          .sci-equals{background:#655b80;color:#fff;border:1px solid #756b90}
+          .sci-advanced{background:#0f172a;border:1px solid #475569;border-radius:18px;padding:13px 15px}
+          .sci-advanced summary{font-weight:800;color:#fbbf24;cursor:pointer;font-size:14px}
+          .sci-function{aspect-ratio:1/0.65;background:#334155;color:#f8fafc;border:1px solid #475569;border-radius:14px;font-size:15px}
+          @media(min-width:640px){.sci-keypad{gap:12px}.sci-key{aspect-ratio:1/0.68;border-radius:20px}}
+        </style>
       </section>
       <section id="smart-tool-panel-mix" class="smart-tool-panel hidden bg-slate-800 border border-slate-700 rounded-2xl p-2 sm:p-3 space-y-2">
         <div class="px-2 pt-2"><h3 class="font-black text-amber-300">मिक्स प्रोडक्ट और बॉक्स लागत कैलकुलेटर Pro</h3><p class="text-xs text-slate-400">मूल अपलोड की गई पूरी Pro फाइल एम्बेड की गई है। इसके टेम्प्लेट, रेट बैंक, ऑटो-बैलेंस, GST, MRP, बंडल, बैच, रिपोर्ट और बैकअप फीचर इसी में उपलब्ध रहेंगे।</p></div>
