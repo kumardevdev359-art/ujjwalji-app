@@ -250,10 +250,10 @@ button{white-space:normal;line-height:1.25}
         <div><h3 class="text-lg font-black text-amber-300"><i class="fa-solid fa-calculator mr-2"></i>वैज्ञानिक कैलकुलेटर</h3><p class="text-xs text-slate-400 mt-1">सामान्य अंकगणित, प्रतिशत, घात, वर्गमूल, त्रिकोणमिति और लॉगरिदम। Trigonometry डिफ़ॉल्ट रूप से Degree में।</p></div>
         <div class="sci-display-wrap">
           <label for="sci-expression" class="sr-only">गणना लिखें</label>
-          <input id="sci-expression" aria-label="गणना" inputmode="decimal" autocomplete="off"
-            class="sci-display" placeholder="0"
-            onkeydown="if(event.key==='Enter'){event.preventDefault();runScientificCalc()}"
-            oninput="document.getElementById('sci-error').textContent=''" />
+          <input id="sci-expression" aria-label="गणना डिस्प्ले" type="text" readonly
+            inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false"
+            class="sci-display" placeholder="0" tabindex="-1"
+            onkeydown="event.preventDefault()" />
           <div class="sci-result-box">
             <p class="text-xs text-slate-400">परिणाम</p>
             <output id="sci-result" class="block text-3xl sm:text-4xl font-black text-emerald-300 break-all">0</output>
@@ -4904,9 +4904,9 @@ UJJWALJI`;document.getElementById('v11-ad-output').value=text;}
       });
     }
     let sciLastAnswer=0;
-    function sciAppend(v){const el=document.getElementById('sci-expression');if(!el)return;el.value+=v;el.focus();}
+    function sciAppend(v){const el=document.getElementById('sci-expression');if(!el)return;el.value+=v;}
     function sciClear(){const e=document.getElementById('sci-expression');if(e)e.value='';const r=document.getElementById('sci-result');if(r)r.textContent='0';const er=document.getElementById('sci-error');if(er)er.textContent='';}
-    function sciBackspace(){const e=document.getElementById('sci-expression');if(e)e.value=e.value.slice(0,-1);}
+    function sciBackspace(){const e=document.getElementById('sci-expression');if(e)e.value=e.value.slice(0,-1);const er=document.getElementById('sci-error');if(er)er.textContent='';}
     function evaluateScientificExpression(source){
       let s=String(source||'').replace(/\s+/g,'').replace(/π/g,'pi').replace(/×/g,'*').replace(/÷/g,'/');
       if(!s) return 0;
