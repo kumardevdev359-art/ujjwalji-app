@@ -224,11 +224,27 @@ button{white-space:normal;line-height:1.25}
         <span class="text-[10px] border border-amber-500/30 text-amber-300 rounded-full px-3 py-1">V11 · Stage 2</span>
       </div>
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="bg-slate-800 border border-slate-700 rounded-2xl p-4 space-y-3">
-          <h3 class="font-bold text-amber-300"><i class="fa-solid fa-scale-balanced mr-2"></i>पाउच वजन कैलकुलेटर</h3>
-          <p class="text-xs text-slate-400">प्रति किलो भाव और पाउच की कीमत डालें, ग्राम में वजन अपने आप निकलेगा।</p>
-          <div class="grid grid-cols-2 gap-3"><label class="text-xs text-slate-300">सामान का नाम<input id="pouch-item-name" class="mt-1 w-full bg-slate-900 border border-slate-600 rounded-lg p-2 text-sm" placeholder="जैसे काली मिर्च"></label><label class="text-xs text-slate-300">भाव (₹ / kg)<input id="pouch-rate" type="number" min="0" step="0.01" oninput="calculatePouchWeight()" class="mt-1 w-full bg-slate-900 border border-slate-600 rounded-lg p-2 text-sm" placeholder="850"></label><label class="text-xs text-slate-300">पाउच कीमत (₹)<input id="pouch-price" type="number" min="0" step="0.01" oninput="calculatePouchWeight()" class="mt-1 w-full bg-slate-900 border border-slate-600 rounded-lg p-2 text-sm" placeholder="4"></label><label class="text-xs text-slate-300">निकला वजन<input id="pouch-result" readonly class="mt-1 w-full bg-slate-950 border border-emerald-700 rounded-lg p-2 text-sm text-emerald-300" value="—"></label></div>
-          <p id="pouch-formula" class="text-[11px] text-slate-500">सूत्र: पाउच कीमत ÷ प्रति किलो भाव × 1000</p>
+        <div class="bg-slate-800 border border-slate-700 rounded-2xl p-4 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div><h3 class="font-bold text-amber-300"><i class="fa-solid fa-scale-balanced mr-2"></i>मल्टी पाउच वजन कैलकुलेटर</h3>
+            <p class="text-xs text-slate-400 mt-1">एक साथ कई सामानों का भाव और पाउच कीमत डालें। हर आइटम का ग्राम वजन अलग-अलग निकलेगा।</p></div>
+            <span id="pouch-row-count" class="text-xs rounded-full bg-slate-700 px-3 py-1 text-amber-200">0 आइटम</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="addPouchCalcRow()" class="bg-amber-500 text-slate-950 rounded-lg px-3 py-2 text-xs font-bold"><i class="fa-solid fa-plus mr-1"></i>नया सामान जोड़ें</button>
+            <button type="button" onclick="savePouchCalcSet()" class="bg-emerald-700 rounded-lg px-3 py-2 text-xs font-bold"><i class="fa-solid fa-floppy-disk mr-1"></i>सेट सेव करें</button>
+            <button type="button" onclick="clearPouchCalcRows()" class="bg-slate-700 rounded-lg px-3 py-2 text-xs font-bold">सभी साफ करें</button>
+          </div>
+          <div id="pouch-multi-rows" class="space-y-3"></div>
+          <div class="rounded-xl bg-slate-950 border border-emerald-800 p-3 flex flex-wrap items-center justify-between gap-2">
+            <div><p class="text-xs text-slate-400">कुल पाउच वजन (सभी आइटम)</p><strong id="pouch-total-weight" class="text-xl text-emerald-300">0.000 ग्राम</strong></div>
+            <div><p class="text-xs text-slate-400">कुल पाउच कीमत</p><strong id="pouch-total-price" class="text-xl text-white">₹0.00</strong></div>
+          </div>
+          <div class="border-t border-slate-700 pt-3 space-y-2">
+            <div class="flex items-center justify-between gap-2"><h4 class="text-sm font-bold text-slate-200">सेव किए गए सेट</h4><span class="text-[10px] text-slate-500">इस डिवाइस में सुरक्षित</span></div>
+            <div id="saved-pouch-calc-sets" class="space-y-2"><p class="text-xs text-slate-500">अभी कोई सेट सेव नहीं है।</p></div>
+          </div>
+          <p class="text-[11px] text-slate-500">सूत्र: पाउच कीमत ÷ प्रति किलो भाव × 1000 = ग्राम। प्रत्येक आइटम की गणना अलग होगी।</p>
         </div>
         <div class="bg-slate-800 border border-slate-700 rounded-2xl p-4 space-y-3">
           <h3 class="font-bold text-amber-300"><i class="fa-solid fa-calculator mr-2"></i>स्मार्ट कैलकुलेटर</h3>
@@ -4798,12 +4814,40 @@ Read-only जांच: डेटा स्वतः बदला नहीं �
     // V11 STAGE 2 — Smart tools and purchase demand list. All monetary inputs are rounded to paise.
     let smartCalcOperator = '+';
     let purchaseDemandRows = [];
-    function calculatePouchWeight(){
-      const rate=Number(document.getElementById('pouch-rate')?.value||0), price=Number(document.getElementById('pouch-price')?.value||0);
-      const out=document.getElementById('pouch-result'), formula=document.getElementById('pouch-formula');
-      if(!out)return; if(!(rate>0)||!(price>=0)){out.value='—';if(formula)formula.textContent='सूत्र: पाउच कीमत ÷ प्रति किलो भाव × 1000';return;}
-      const grams=price/rate*1000;out.value=grams.toFixed(3)+' ग्राम';if(formula)formula.textContent=`गणना: ₹${price.toFixed(2)} ÷ ₹${rate.toFixed(2)} × 1000 = ${grams.toFixed(3)} ग्राम`;
+    const POUCH_CALC_STORAGE_KEY='ujjwalji_pouch_calc_sets_v1';
+    let pouchCalcRows=[{id:1,name:'',rate:'',price:''}], pouchCalcNextId=2;
+    function pouchCalcWeight(row){const rate=Number(row.rate),price=Number(row.price);return rate>0&&price>=0&&row.rate!==''&&row.price!==''?(price/rate*1000):0;}
+    function renderPouchCalcRows(){
+      const host=document.getElementById('pouch-multi-rows');if(!host)return;
+      host.innerHTML=pouchCalcRows.map((r,i)=>{const g=pouchCalcWeight(r);return `<div class="rounded-xl border border-slate-700 bg-slate-900/70 p-3 space-y-3">
+        <div class="flex items-center justify-between gap-2"><b class="text-sm text-amber-200">आइटम ${i+1}</b><button type="button" onclick="removePouchCalcRow(${r.id})" class="text-xs text-rose-300 border border-rose-900 rounded-lg px-3 py-1.5" ${pouchCalcRows.length===1?'disabled':''}><i class="fa-solid fa-trash mr-1"></i>डिलीट</button></div>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="text-xs text-slate-300 col-span-2 sm:col-span-1">सामान का नाम<input value="${escapeHTML(r.name)}" oninput="updatePouchCalcRow(${r.id},'name',this.value)" class="mt-1 w-full bg-slate-950 border border-slate-600 rounded-lg p-2.5 text-sm" placeholder="जैसे काली मिर्च"></label>
+          <label class="text-xs text-slate-300">भाव (₹ / kg)<input type="number" min="0" step="0.01" value="${escapeHTML(r.rate)}" oninput="updatePouchCalcRow(${r.id},'rate',this.value)" class="mt-1 w-full bg-slate-950 border border-slate-600 rounded-lg p-2.5 text-sm" placeholder="850"></label>
+          <label class="text-xs text-slate-300">पाउच कीमत (₹)<input type="number" min="0" step="0.01" value="${escapeHTML(r.price)}" oninput="updatePouchCalcRow(${r.id},'price',this.value)" class="mt-1 w-full bg-slate-950 border border-slate-600 rounded-lg p-2.5 text-sm" placeholder="4"></label>
+          <div class="col-span-2 rounded-lg bg-slate-950 border border-emerald-800 p-3"><p class="text-[11px] text-slate-400">निकला वजन</p><strong class="text-lg text-emerald-300">${g>0?g.toFixed(3)+' ग्राम':'—'}</strong><p class="text-[10px] text-slate-500 mt-1">${g>0?`₹${Number(r.price).toFixed(2)} ÷ ₹${Number(r.rate).toFixed(2)} × 1000 = ${g.toFixed(3)} ग्राम`:'भाव और पाउच कीमत दर्ज करें'}</p></div>
+        </div></div>`;}).join('');
+      const count=document.getElementById('pouch-row-count');if(count)count.textContent=pouchCalcRows.length+' आइटम';
+      const totalG=pouchCalcRows.reduce((a,r)=>a+pouchCalcWeight(r),0),totalP=pouchCalcRows.reduce((a,r)=>a+(Number(r.price)||0),0);
+      const tw=document.getElementById('pouch-total-weight'),tp=document.getElementById('pouch-total-price');
+      if(tw)tw.textContent=totalG.toFixed(3)+' ग्राम';if(tp)tp.textContent='₹'+totalP.toFixed(2);
     }
+    function addPouchCalcRow(){pouchCalcRows.push({id:pouchCalcNextId++,name:'',rate:'',price:''});renderPouchCalcRows();}
+    function updatePouchCalcRow(id,key,value){const r=pouchCalcRows.find(x=>x.id===id);if(r){r[key]=value;renderPouchCalcRows();}}
+    function removePouchCalcRow(id){if(pouchCalcRows.length<=1)return;pouchCalcRows=pouchCalcRows.filter(x=>x.id!==id);renderPouchCalcRows();}
+    function clearPouchCalcRows(){pouchCalcRows=[{id:pouchCalcNextId++,name:'',rate:'',price:''}];renderPouchCalcRows();}
+    function getPouchCalcSets(){try{return JSON.parse(localStorage.getItem(POUCH_CALC_STORAGE_KEY)||'[]')}catch(e){return[]}}
+    function savePouchCalcSet(){
+      const valid=pouchCalcRows.filter(r=>r.name.trim()&&Number(r.rate)>0&&r.price!==''&&Number(r.price)>=0);
+      if(!valid.length)return showToast('सेव करने से पहले सामान का नाम, भाव और पाउच कीमत भरें','fa-triangle-exclamation');
+      const title=prompt('इस सेट का नाम लिखें (जैसे मसाला 10/20 रुपये पाउच):');if(title===null)return;
+      const sets=getPouchCalcSets();sets.push({id:'pouchset-'+Date.now(),title:title.trim()||'पाउच सेट',date:new Date().toISOString(),rows:valid.map(r=>({name:r.name,rate:Number(r.rate),price:Number(r.price)}))});
+      try{localStorage.setItem(POUCH_CALC_STORAGE_KEY,JSON.stringify(sets));renderSavedPouchCalcSets();showToast('पाउच सेट सेव हो गया')}catch(e){showToast('सेट सेव नहीं हुआ; ब्राउज़र स्टोरेज उपलब्ध नहीं है','fa-triangle-exclamation');}
+    }
+    function loadPouchCalcSet(id){const set=getPouchCalcSets().find(x=>x.id===id);if(!set)return;pouchCalcRows=set.rows.map((r,i)=>({id:pouchCalcNextId++,name:r.name,rate:String(r.rate),price:String(r.price)}));renderPouchCalcRows();showToast('सेव किया हुआ सेट लोड हो गया');}
+    function deletePouchCalcSet(id){const sets=getPouchCalcSets().filter(x=>x.id!==id);localStorage.setItem(POUCH_CALC_STORAGE_KEY,JSON.stringify(sets));renderSavedPouchCalcSets();showToast('सेव किया हुआ सेट डिलीट हो गया');}
+    function renderSavedPouchCalcSets(){const box=document.getElementById('saved-pouch-calc-sets');if(!box)return;const sets=getPouchCalcSets().slice().reverse();box.innerHTML=sets.map(x=>`<div class="rounded-lg border border-slate-700 p-2.5 flex flex-wrap items-center justify-between gap-2"><div class="min-w-0"><b class="text-xs text-slate-200">${escapeHTML(x.title)}</b><p class="text-[10px] text-slate-500">${(x.rows||[]).length} सामान · ${new Date(x.date).toLocaleDateString('hi-IN')}</p></div><div class="flex gap-2"><button type="button" onclick="loadPouchCalcSet('${x.id}')" class="text-xs text-emerald-300 underline">लोड करें</button><button type="button" onclick="deletePouchCalcSet('${x.id}')" class="text-xs text-rose-300 underline">डिलीट</button></div></div>`).join('')||'<p class="text-xs text-slate-500">अभी कोई सेट सेव नहीं है।</p>';}
+    function calculatePouchWeight(){renderPouchCalcRows();}
     function setSmartOperator(op){smartCalcOperator=op;runSmartCalculator();}
     function runSmartCalculator(){const a=Number(document.getElementById('smart-num-a')?.value||0),b=Number(document.getElementById('smart-num-b')?.value||0);let r=0;if(smartCalcOperator==='+')r=a+b;else if(smartCalcOperator==='-')r=a-b;else if(smartCalcOperator==='*')r=a*b;else r=b===0?'शून्य से भाग संभव नहीं':a/b;const el=document.getElementById('smart-calc-result');if(el)el.textContent=typeof r==='number'&&Number.isFinite(r)?Number(r.toFixed(6)).toLocaleString('en-IN'):r;}
     function clearSmartCalculator(){['smart-num-a','smart-num-b'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});const r=document.getElementById('smart-calc-result');if(r)r.textContent='0';smartCalcOperator='+';}
@@ -4820,6 +4864,7 @@ Read-only जांच: डेटा स्वतः बदला नहीं �
     function shareSavedPurchaseDemand(id){const d=(state.purchaseDemands||[]).find(x=>x.id===id);if(!d)return;const txt=`${d.title}\n${(d.items||[]).map((i,n)=>`${n+1}. ${i.name} — ${i.qty} ${i.unit} — ₹${Number(i.amount||0).toFixed(2)}`).join('\n')}\nकुल: ₹${Number(d.totalAmount||0).toFixed(2)}\n— UJJWALJI`;window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');}
     function clearPurchaseDemand(){purchaseDemandRows=[{name:'',qty:'',unit:'kg',amount:''}];const t=document.getElementById('demand-title');if(t)t.value='';renderPurchaseDemandRows();}
     state.purchaseDemands=Array.isArray(state.purchaseDemands)?state.purchaseDemands:[];
+    renderPouchCalcRows();renderSavedPouchCalcSets();
 
 
     /* V11 STAGE 4 — Advanced Financial Engine (read-only audit + paise precision helpers) */
